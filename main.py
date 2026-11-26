@@ -1,41 +1,32 @@
 #!/usr/bin/env python3
-"""The Meeting That Should Have Been One Line entry.
+"""Entry for the one-line meeting bounty.
 
-Writes one original line (at most 200 characters) to
-$MAKEFUN_OUTPUT_DIR/entry.txt (or /output/entry.txt).
-
-The line: the single sentence that could have replaced an entire
-pointless meeting. It states the decision and the deadline, then
-points out that the meeting itself was the sentence.
+One sentence does the whole meeting's job: budget settled,
+Friday deadline set, and the gathering itself exposed as
+redundant. This script checks that sentence and drops it
+into entry.txt, nothing more.
 """
 
 import os
 import sys
+from pathlib import Path
 
-ENTRY = (
-    "We agreed on the budget, the deadline is Friday, "
-    "and this meeting could have been that sentence."
-)
-
-MAX_CHARS = 200
+LINE = "We agreed on the budget, the deadline is Friday, and this meeting could have been that sentence."
+LIMIT = 200
 
 
-def main() -> int:
-    text = ENTRY.strip()
-    # Gate check: 1-200 characters, UTF-8, not only whitespace.
-    if not text or len(text) > MAX_CHARS:
-        print(f"entry invalid: {len(text)} chars", file=sys.stderr)
-        return 1
-    if "\n" in text or "\r" in text:
-        print("entry invalid: must be a single line", file=sys.stderr)
-        return 1
-    text.encode("utf-8")  # raises if not encodable, which it always is
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
-    os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
-        f.write(text)
-    return 0
+def emit():
+    candidate = LINE.strip()
+    if not candidate:
+        sys.exit("refusing to write an empty entry")
+    if len(candidate) > LIMIT:
+        sys.exit(f"entry too long: {len(candidate)} chars against a {LIMIT} limit")
+    if any(mark in candidate for mark in ("\n", "\r")):
+        sys.exit("entry must stay on a single line")
+    candidate.encode("utf-8")  # confirms the line is valid UTF-8 before writing
+    target = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output") / "entry.txt"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(candidate, encoding="utf-8")
 
 
-if __name__ == "__main__":
-    raise SystemExit(main())
+emit()

@@ -4,12 +4,12 @@
 
 # The Meeting That Should Have Been One Line
 
-A single sentence that could have replaced an entire pointless meeting: the budget is agreed, the deadline is Friday, and the meeting itself was that sentence. It states the decision, then kills the meeting with its own punchline.
+The whole meeting, compressed into a single sentence. Budget: agreed. Deadline: Friday. And the punchline does the rest — the gathering never needed to happen at all, because the sentence already said everything it was supposed to say.
 
-## Run it
+## How to run
 
 ```sh
 python3 main.py
 ```
 
-Writes one line (96 characters, UTF-8) to `$MAKEFUN_OUTPUT_DIR/entry.txt`, or `/output/entry.txt` if that variable is unset. Python 3 standard library only, no network, deterministic.
+That drops one line (96 characters) into `$MAKEFUN_OUTPUT_DIR/entry.txt`, falling back to `/output/entry.txt` when the variable is not set. Pure Python 3 standard library, no network calls, same output every time.
